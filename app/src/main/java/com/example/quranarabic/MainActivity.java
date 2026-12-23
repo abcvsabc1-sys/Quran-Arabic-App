@@ -1,24 +1,38 @@
 package com.example.quranarabic;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.os.Bundle;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.view.Gravity;
 import android.view.View;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ProgressBar;
+import android.widget.ScrollView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
     private WebView webView;
     private ProgressBar progressBar;
+
+    private static final String AL_FATIHA =
+            "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝١\n\n" +
+            "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝٢\n\n" +
+            "الرَّحْمَٰنِ الرَّحِيمِ ۝٣\n\n" +
+            "مَالِكِ يَوْمِ الدِّينِ ۝٤\n\n" +
+            "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝٥\n\n" +
+            "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝٦\n\n" +
+            "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ۝٧";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,10 +50,22 @@ public class MainActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT
         ));
         FrameLayout.LayoutParams progressParams = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, 6,
-                android.view.Gravity.TOP
+                FrameLayout.LayoutParams.MATCH_PARENT, 6, Gravity.TOP
         );
         root.addView(progressBar, progressParams);
+
+        Button fatihaButton = new Button(this);
+        fatihaButton.setText("سورەتی الفاتحە");
+        fatihaButton.setTextSize(15);
+        fatihaButton.setOnClickListener(v -> showAlFatiha());
+        FrameLayout.LayoutParams buttonParams = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL
+        );
+        buttonParams.bottomMargin = (int) (16 * getResources().getDisplayMetrics().density);
+        root.addView(fatihaButton, buttonParams);
+
         setContentView(root);
 
         WebSettings settings = webView.getSettings();
@@ -64,6 +90,26 @@ public class MainActivity extends Activity {
         });
 
         loadQuranApp();
+    }
+
+    private void showAlFatiha() {
+        TextView text = new TextView(this);
+        text.setText(AL_FATIHA);
+        text.setTextSize(25);
+        text.setTextColor(Color.rgb(35, 45, 35));
+        text.setGravity(Gravity.CENTER);
+        text.setTextDirection(View.TEXT_DIRECTION_RTL);
+        text.setTypeface(Typeface.create("serif", Typeface.NORMAL));
+        text.setPadding(24, 24, 24, 24);
+        text.setLineSpacing(12, 1.15f);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(text);
+        new AlertDialog.Builder(this)
+                .setTitle("سُورَةُ الْفَاتِحَةِ")
+                .setView(scroll)
+                .setPositiveButton("داخستن", (dialog, which) -> dialog.dismiss())
+                .show();
     }
 
     private void loadQuranApp() {
