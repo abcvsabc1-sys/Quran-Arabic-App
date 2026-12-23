@@ -17,6 +17,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
+      - name: Restore Quran HTML asset
+        run: |
+          mkdir -p app/src/main/assets
+          cat app/src/main/assets_src/quran_html_{01..10}.txt | tr -d '\r\n ' | base64 --decode | gzip --decompress > app/src/main/assets/index.html
+          test -s app/src/main/assets/index.html
+          grep -q '<html' app/src/main/assets/index.html
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
